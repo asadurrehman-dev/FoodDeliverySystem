@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Riders · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Delivery riders</h1>
+
+<section class="card">
+  <h3>Add a rider</h3>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="two">
+      <label>Name <input name="name" value="{{ form.get('name', '') }}" required maxlength="80"></label>
+      <label>Phone <input type="tel" name="phone" value="{{ form.get('phone', '') }}"></label>
+    </div>
+    <div class="two">
+      <label>Email (used to log in) <input type="email" name="email" value="{{ form.get('email', '') }}" required></label>
+      <label>Password <input type="text" name="password" required minlength="8" autocomplete="off"></label>
+    </div>
+    <button class="btn primary">Create rider account</button>
+  </form>
+</section>
+
+{% for r in riders %}
+<article class="card row">
+  <div class="grow"><strong>{{ r.name }}</strong> <span class="muted">{{ r.email }}{% if r.phone %} · {{ r.phone }}{% endif %}</span>
+    {% if not r.is_active %}<span class="badge s-cancelled">Disabled</span>{% endif %}</div>
+  <form method="post" action="{{ url_for('restaurant.rider_toggle', rider_id=r.user_id) }}" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn small {{ 'danger' if r.is_active }}">{{ 'Disable' if r.is_active else 'Enable' }}</button>
+  </form>
+</article>
+{% else %}
+  <div class="card center"><p>No riders yet. Add one above so orders can be delivered.</p></div>
+{% endfor %}
+{% endblock %}

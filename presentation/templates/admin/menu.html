@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Menu · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Menu</h1>
+
+<section class="card">
+  <h3>Add an item</h3>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="two">
+      <label>Name <input name="name" value="{{ form.get('name', '') }}" required maxlength="80"></label>
+      <label>Price <input name="price" value="{{ form.get('price', '') }}" required inputmode="decimal" placeholder="350"></label>
+    </div>
+    <div class="two">
+      <label>Category <input name="category" value="{{ form.get('category', '') }}" maxlength="40" placeholder="Coffee, Food, Dessert…" list="cats"></label>
+      <label>Description (optional) <input name="description" value="{{ form.get('description', '') }}" maxlength="200"></label>
+    </div>
+    <datalist id="cats">{% for c in groups %}<option value="{{ c }}">{% endfor %}</datalist>
+    <button class="btn primary">Add to menu</button>
+  </form>
+</section>
+
+{% for category, items in groups.items() %}
+  <h2 class="cat">{{ category }}</h2>
+  {% for item in items %}
+  <article class="card row" id="item-{{ item.item_id }}">
+    <div class="grow">
+      <strong>{{ item.name }}</strong> — {{ item.price|money }}
+      {% if item.description %}<div class="muted">{{ item.description }}</div>{% endif %}
+      {% if not item.available %}<span class="badge s-cancelled">Sold out</span>{% endif %}
+    </div>
+    <div class="actions tight">
+      <form method="post" action="{{ url_for('restaurant.menu_toggle', item_id=item.item_id) }}" class="inline">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn small">{{ 'Mark available' if not item.available else 'Mark sold out' }}</button>
+      </form>
+      <a class="btn small" href="{{ url_for('restaurant.menu_edit', item_id=item.item_id) }}">Edit</a>
+      <form method="post" action="{{ url_for('restaurant.menu_delete', item_id=item.item_id) }}" class="inline"
+            onsubmit="return confirm('Remove {{ item.name|e }} from the menu? Past orders are kept.');">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn small danger">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+{% else %}
+  <div class="card center"><p>Your menu is empty. Add your first item above.</p></div>
+{% endfor %}
+{% endblock %}

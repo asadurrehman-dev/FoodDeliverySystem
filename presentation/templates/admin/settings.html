@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Restaurant settings</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Name <input name="name" value="{{ request.form.get('name', restaurant.name) }}" required maxlength="80"></label>
+    <label>Address <input name="address" value="{{ request.form.get('address', restaurant.address) }}" maxlength="200"></label>
+    <label>Phone <input type="tel" name="phone" value="{{ request.form.get('phone', restaurant.phone) }}"></label>
+    <div class="two">
+      <label>Delivery fee <input name="delivery_fee" value="{{ request.form.get('delivery_fee', restaurant.delivery_fee|int if restaurant.delivery_fee == restaurant.delivery_fee|int else restaurant.delivery_fee) }}" inputmode="decimal" required></label>
+      <label>Minimum order <input name="min_order" value="{{ request.form.get('min_order', restaurant.min_order|int if restaurant.min_order == restaurant.min_order|int else restaurant.min_order) }}" inputmode="decimal" required></label>
+    </div>
+    <button class="btn primary">Save settings</button>
+  </form>
+  <p class="muted">Use the Open/Closed button on the Orders page to pause orders for the night.</p>
+</section>
+{% endblock %}

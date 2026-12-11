@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Your cart · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+{% if summary.is_empty and not summary.problems %}
+  <div class="card center">
+    <p>Your cart is empty.</p>
+    <a class="btn primary" href="{{ url_for('customer.home') }}">Browse the menu</a>
+  </div>
+{% else %}
+  {% for problem in summary.problems %}<div class="notice warn">{{ problem }}</div>{% endfor %}
+  {% if summary.below_minimum %}
+    <div class="notice warn">The minimum order is {{ summary.restaurant.min_order|money }}. Add a little more to continue.</div>
+  {% endif %}
+
+  <section class="card">
+    {% for line in summary.lines %}
+    <div class="row">
+      <div class="grow">
+        <strong>{{ line.item.name }}</strong>
+        <div class="muted">{{ line.item.price|money }} each{% if not line.item.available %} · <span class="danger-text">sold out</span>{% endif %}</div>
+      </div>
+      <form method="post" action="{{ url_for('customer.cart_update') }}" class="qty">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="item_id" value="{{ line.item.item_id }}">
+        <button class="btn small" name="qty" value="{{ line.quantity - 1 }}" aria-label="Decrease quantity">−</button>
+        <span class="qty-num">{{ line.quantity }}</span>
+        <button class="btn small" name="qty" value="{{ line.quantity + 1 }}" aria-label="Increase quantity">+</button>
+      </form>
+      <div class="line-total">{{ line.line_total|money }}</div>
+    </div>
+    {% endfor %}
+    <div class="totals">
+      <div><span>Subtotal</span><span>{{ summary.subtotal|money }}</span></div>
+      <div><span>Delivery fee</span><span>{{ summary.delivery_fee|money }}</span></div>
+      <div class="grand"><span>Total</span><span>{{ summary.total|money }}</span></div>
+    </div>
+  </section>
+
+  <div class="actions">
+    {% if summary.restaurant %}<a class="btn" href="{{ url_for('customer.menu', restaurant_id=summary.restaurant.restaurant_id) }}">Add more</a>{% endif %}
+    <form method="post" action="{{ url_for('customer.cart_clear') }}" class="inline">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn">Clear cart</button>
+    </form>
+    {% if summary.can_checkout %}
+      <a class="btn primary" href="{{ url_for('customer.checkout') }}">Checkout</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

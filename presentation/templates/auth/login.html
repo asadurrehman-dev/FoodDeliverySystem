@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Log in · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Log in</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label>Email <input type="email" name="email" required autocomplete="email" autofocus></label>
+    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn primary block">Log in</button>
+  </form>
+  <p class="muted">New here? <a href="{{ url_for('auth.register', next=next_url or None) }}">Create an account</a></p>
+</section>
+{% endblock %}

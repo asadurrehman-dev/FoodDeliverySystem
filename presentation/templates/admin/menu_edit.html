@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ item.name }} · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Edit item</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Name <input name="name" value="{{ request.form.get('name', item.name) }}" required maxlength="80"></label>
+    <label>Price <input name="price" value="{{ request.form.get('price', item.price) }}" required inputmode="decimal"></label>
+    <label>Category <input name="category" value="{{ request.form.get('category', item.category) }}" maxlength="40"></label>
+    <label>Description <input name="description" value="{{ request.form.get('description', item.description) }}" maxlength="200"></label>
+    <div class="actions"><button class="btn primary">Save</button><a class="btn" href="{{ url_for('restaurant.menu') }}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

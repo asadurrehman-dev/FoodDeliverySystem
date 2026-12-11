@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.order_id }} · {{ site_name }}{% endblock %}
+{% block head %}{% if order.is_active %}<meta http-equiv="refresh" content="15">{% endif %}{% endblock %}
+{% block content %}
+<h1>Order #{{ order.order_id }} <span class="badge s-{{ order.status|slug }}">{{ order.status }}</span></h1>
+<p class="muted">{{ order.restaurant_name }} · placed {{ order.created_at|localtime }}</p>
+
+{% if order.status in ('Rejected', 'Cancelled') %}
+  <div class="notice error">This order was {{ order.status|lower }}. {% if order.status == 'Rejected' %}Sorry — the restaurant couldn't take it this time.{% endif %}</div>
+{% else %}
+  {% set idx = TRACK_STEPS.index(order.status) %}
+  <ol class="tracker">
+    {% for step in TRACK_STEPS %}
+      <li class="{{ 'done' if loop.index0 < idx else ('current' if loop.index0 == idx else '') }}"><span class="dot"></span><span class="label">{{ step }}</span></li>
+    {% endfor %}
+  </ol>
+  {% if order.is_active %}<p class="muted center-text">This page refreshes automatically.</p>{% endif %}
+{% endif %}
+
+{% if order.rider_name and order.status in ('Ready for Pickup', 'Out for Delivery') %}
+  <div class="notice info">Your rider is <strong>{{ order.rider_name }}</strong>{% if order.rider_phone %} · <a href="tel:{{ order.rider_phone }}">{{ order.rider_phone }}</a>{% endif %}.</div>
+{% endif %}
+
+<section class="card">
+  <h3>Items</h3>
+  {% for i in order.items %}
+    <div class="row"><span class="grow">{{ i.quantity }} × {{ i.item_name }}</span><span>{{ i.line_total|money }}</span></div>
+  {% endfor %}
+  <div class="totals">
+    <div><span>Subtotal</span><span>{{ order.subtotal|money }}</span></div>
+    <div><span>Delivery fee</span><span>{{ order.delivery_fee|money }}</span></div>
+    <div class="grand"><span>Total</span><span>{{ order.total|money }}</span></div>
+  </div>
+  <p class="muted">{{ order.payment_method }} · payment {{ (order.payment_status or '')|lower }}</p>
+</section>
+
+<section class="card">
+  <h3>Delivery</h3>
+  <p>{{ order.delivery_address }}</p>
+  <p class="muted">Contact: {{ order.phone }}</p>
+  {% if order.notes %}<p class="muted">Note: {{ order.notes }}</p>{% endif %}
+</section>
+
+{% if order.status == 'Pending' %}
+  <form method="post" action="{{ url_for('customer.order_cancel', order_id=order.order_id) }}" onsubmit="return confirm('Cancel this order?');">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn danger">Cancel order</button>
+  </form>
+{% endif %}
+<p><a href="{{ url_for('customer.orders') }}">← All my orders</a></p>
+{% endblock %}

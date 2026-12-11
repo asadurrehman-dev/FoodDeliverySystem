@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My orders · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>My orders</h1>
+{% if not orders %}
+  <div class="card center"><p>You haven't ordered anything yet.</p><a class="btn primary" href="{{ url_for('customer.home') }}">Browse the menu</a></div>
+{% endif %}
+{% for o in orders %}
+<a class="card link order-row" href="{{ url_for('customer.order_detail', order_id=o.order_id) }}">
+  <div class="grow">
+    <strong>Order #{{ o.order_id }}</strong> · {{ o.restaurant_name }}
+    <div class="muted">{{ o.created_at|localtime }} · {{ o.items|sum(attribute='quantity') }} item(s)</div>
+  </div>
+  <div class="right">
+    <div><strong>{{ o.total|money }}</strong></div>
+    <span class="badge s-{{ o.status|slug }}">{{ o.status }}</span>
+  </div>
+</a>
+{% endfor %}
+{% endblock %}

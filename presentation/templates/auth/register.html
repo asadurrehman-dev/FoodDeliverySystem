@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create account · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Create your account</h1>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label>Full name <input name="name" value="{{ form.get('name', '') }}" required maxlength="80" autocomplete="name"></label>
+    <label>Email <input type="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email"></label>
+    <label>Phone <input type="tel" name="phone" value="{{ form.get('phone', '') }}" placeholder="03xx xxxxxxx" autocomplete="tel"></label>
+    <label>Delivery address <textarea name="address" rows="2" maxlength="300" autocomplete="street-address">{{ form.get('address', '') }}</textarea></label>
+    <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password">
+      <small class="muted">At least 8 characters.</small></label>
+    <button class="btn primary block">Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('auth.login', next=next_url or None) }}">Log in</a></p>
+</section>
+{% endblock %}

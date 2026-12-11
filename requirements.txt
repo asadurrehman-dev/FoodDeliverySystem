@@ -1,0 +1,4 @@
+Flask>=3.0
+tzdata>=2024.1
+# Production server (optional but recommended instead of Flask's built-in one):
+# waitress>=3.0        # works on Windows, Linux, macOS

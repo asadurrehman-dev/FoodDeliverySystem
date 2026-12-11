@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ restaurant.name }} · {{ site_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ restaurant.name }}</h1>
+  <p class="muted">{{ restaurant.address }}{% if restaurant.phone %} · <a href="tel:{{ restaurant.phone }}">{{ restaurant.phone }}</a>{% endif %}</p>
+  {% if not restaurant.is_open %}
+    <div class="notice warn">We're closed right now. You can browse the menu, but ordering is paused.</div>
+  {% else %}
+    <p class="muted">Delivery fee {{ restaurant.delivery_fee|money }}{% if restaurant.min_order %} · Minimum order {{ restaurant.min_order|money }}{% endif %} · Pay cash on delivery</p>
+  {% endif %}
+</section>
+
+<form class="search" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search the menu…" aria-label="Search the menu">
+  <button class="btn">Search</button>
+</form>
+
+{% for category, items in groups.items() %}
+  <h2 class="cat">{{ category }}</h2>
+  <div class="grid">
+    {% for item in items %}
+    <article class="card item" id="item-{{ item.item_id }}">
+      <div>
+        <h3>{{ item.name }}</h3>
+        {% if item.description %}<p class="muted">{{ item.description }}</p>{% endif %}
+      </div>
+      <div class="item-foot">
+        <strong>{{ item.price|money }}</strong>
+        {% if item.available and restaurant.is_open %}
+          <form method="post" action="{{ url_for('customer.cart_add') }}" class="inline">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="item_id" value="{{ item.item_id }}">
+            <button class="btn small primary">Add</button>
+          </form>
+        {% else %}
+          <span class="badge s-cancelled">{{ 'Sold out' if not item.available else 'Closed' }}</span>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card center"><p>{{ 'Nothing matches your search.' if q else 'The menu is empty for now.' }}</p></div>
+{% endfor %}
+
+{% if summary.count %}
+  <a class="cartbar" href="{{ url_for('customer.cart') }}">
+    <span>🛒 {{ summary.count }} item{{ '' if summary.count == 1 else 's' }}</span>
+    <strong>View cart · {{ summary.subtotal|money }}</strong>
+  </a>
+{% endif %}
+{% endblock %}

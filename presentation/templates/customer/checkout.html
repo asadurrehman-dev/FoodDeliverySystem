@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Checkout · {{ site_name }}{% endblock %}
+{% block content %}
+<h1>Checkout</h1>
+{% for problem in summary.problems %}<div class="notice warn">{{ problem }}</div>{% endfor %}
+
+<section class="card">
+  <h3>Order summary</h3>
+  {% for line in summary.lines %}
+    <div class="row"><span class="grow">{{ line.quantity }} × {{ line.item.name }}</span><span>{{ line.line_total|money }}</span></div>
+  {% endfor %}
+  <div class="totals">
+    <div><span>Subtotal</span><span>{{ summary.subtotal|money }}</span></div>
+    <div><span>Delivery fee</span><span>{{ summary.delivery_fee|money }}</span></div>
+    <div class="grand"><span>Total to pay</span><span>{{ summary.total|money }}</span></div>
+  </div>
+  <p class="muted">Payment: cash on delivery. Please keep the exact amount ready if you can.</p>
+</section>
+
+<section class="card">
+  <h3>Delivery details</h3>
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>Delivery address <textarea name="address" rows="3" required maxlength="300" placeholder="House / street / area / landmark">{{ form.address }}</textarea></label>
+    <label>Phone number <input type="tel" name="phone" required value="{{ form.phone }}" placeholder="03xx xxxxxxx" autocomplete="tel"></label>
+    <label>Notes for the restaurant (optional) <textarea name="notes" rows="2" maxlength="300">{{ form.notes }}</textarea></label>
+    <button class="btn primary block" {% if not summary.can_checkout %}disabled{% endif %}>Place order · {{ summary.total|money }}</button>
+  </form>
+</section>
+{% endblock %}

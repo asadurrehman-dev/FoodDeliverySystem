@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Choose a restaurant</h1>
+{% if not restaurants %}
+  <div class="card center"><p>No restaurants have been set up yet.</p></div>
+{% endif %}
+<div class="grid">
+  {% for r in restaurants %}
+  <a class="card item link" href="{{ url_for('customer.menu', restaurant_id=r.restaurant_id) }}">
+    <h3>{{ r.name }}</h3>
+    <p class="muted">{{ r.address }}</p>
+    <p>{% if r.is_open %}<span class="badge s-accepted">Open</span>{% else %}<span class="badge s-cancelled">Closed</span>{% endif %}
+       <span class="muted">Delivery {{ r.delivery_fee|money }}</span></p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

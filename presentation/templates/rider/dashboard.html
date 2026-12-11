@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Deliveries · {{ site_name }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="20">{% endblock %}
+{% block content %}
+<h1>Hi {{ user.name }} 👋</h1>
+
+<h2 class="cat">My deliveries</h2>
+{% for o in board.active %}
+<article class="card order">
+  <div class="between"><h3>#{{ o.order_id }} · {{ o.customer_name }}</h3><span class="badge s-{{ o.status|slug }}">{{ o.status }}</span></div>
+  <p>📍 {{ o.delivery_address }}</p>
+  <p class="muted">Customer: <a href="tel:{{ o.phone }}">{{ o.phone }}</a></p>
+  {% if o.notes %}<p class="note">📝 {{ o.notes }}</p>{% endif %}
+  <ul class="plain">{% for i in o.items %}<li>{{ i.quantity }} × {{ i.item_name }}</li>{% endfor %}</ul>
+  <p class="collect">Collect <strong>{{ o.total|money }}</strong> in cash</p>
+  <form method="post" action="{{ url_for('rider.pickup' if o.delivery_status == 'Assigned' else 'rider.deliver', order_id=o.order_id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if o.delivery_status == 'Assigned' %}
+      <button class="btn primary block">I picked it up from {{ o.restaurant_name }}</button>
+    {% else %}
+      <button class="btn primary block" onclick="return confirm('Confirm that order #{{ o.order_id }} was delivered and cash collected?');">Mark as delivered</button>
+    {% endif %}
+  </form>
+</article>
+{% else %}
+  <div class="card center"><p>You have no active deliveries.</p></div>
+{% endfor %}
+
+<h2 class="cat">Available to take</h2>
+{% for o in board.available %}
+<article class="card order">
+  <div class="between"><h3>#{{ o.order_id }} · {{ o.restaurant_name }}</h3><span class="badge s-ready-for-pickup">Ready</span></div>
+  <p>📍 {{ o.delivery_address }}</p>
+  <p class="muted">{{ o.items|sum(attribute='quantity') }} item(s) · cash {{ o.total|money }}</p>
+  <form method="post" action="{{ url_for('rider.accept', order_id=o.order_id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn primary block">Take this delivery</button>
+  </form>
+</article>
+{% else %}
+  <div class="card center"><p>No orders waiting for a rider. This page refreshes by itself.</p></div>
+{% endfor %}
+
+{% if board.history %}
+<h2 class="cat">Recently delivered</h2>
+{% for o in board.history %}
+  <div class="card row"><div class="grow">#{{ o.order_id }} · {{ o.delivery_address }}</div><div class="muted">{{ o.updated_at|localtime }} · {{ o.total|money }}</div></div>
+{% endfor %}
+{% endif %}
+{% endblock %}

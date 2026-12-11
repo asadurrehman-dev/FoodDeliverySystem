@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Orders · {{ site_name }}{% endblock %}
+{% block content %}
+<div class="between">
+  <h1>Orders</h1>
+  <form method="post" action="{{ url_for('restaurant.toggle_open') }}" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    {% if restaurant.is_open %}
+      <button class="btn small danger" onclick="return confirm('Stop accepting new orders?');">● Open — tap to close</button>
+    {% else %}
+      <button class="btn small primary">● Closed — tap to open</button>
+    {% endif %}
+  </form>
+</div>
+
+<div class="stats">
+  <div class="stat {{ 'alert' if stats.pending }}"><strong>{{ stats.pending }}</strong><span>Waiting for you</span></div>
+  <div class="stat"><strong>{{ stats.in_progress }}</strong><span>In progress</span></div>
+  <div class="stat"><strong>{{ stats.delivered_today }}</strong><span>Delivered today</span></div>
+  <div class="stat"><strong>{{ stats.revenue_today|money }}</strong><span>Sales today</span></div>
+</div>
+
+<div class="tabs">
+  <a class="{{ 'on' if tab == 'active' }}" href="{{ url_for('restaurant.orders') }}">Active</a>
+  <a class="{{ 'on' if tab == 'history' }}" href="{{ url_for('restaurant.orders', tab='history') }}">History</a>
+</div>
+
+{% if not orders %}<div class="card center"><p>{{ 'No active orders right now.' if tab == 'active' else 'No finished orders yet.' }}</p></div>{% endif %}
+
+{% for o in orders %}
+<article class="card order {{ 'new' if o.status == 'Pending' }}">
+  <div class="between">
+    <h3>#{{ o.order_id }} · {{ o.customer_name }}</h3>
+    <span class="badge s-{{ o.status|slug }}">{{ o.status }}</span>
+  </div>
+  <p class="muted">{{ o.created_at|localtime }} · <a href="tel:{{ o.phone }}">{{ o.phone }}</a></p>
+  <ul class="plain">
+    {% for i in o.items %}<li>{{ i.quantity }} × {{ i.item_name }}</li>{% endfor %}
+  </ul>
+  {% if o.notes %}<p class="note">📝 {{ o.notes }}</p>{% endif %}
+  <p class="muted">📍 {{ o.delivery_address }}</p>
+  <p><strong>{{ o.total|money }}</strong> <span class="muted">· {{ o.payment_method }} ({{ (o.payment_status or '')|lower }})</span></p>
+
+  {% if o.status == 'Ready for Pickup' %}
+    <p class="muted">{% if o.rider_name %}Rider {{ o.rider_name }} is coming to collect it.{% else %}Waiting for a rider to accept.{% endif %}</p>
+  {% elif o.status == 'Out for Delivery' %}
+    <p class="muted">With rider {{ o.rider_name }}.</p>
+  {% endif %}
+
+  {% if o.status in ADMIN_ACTIONS %}
+  <div class="actions">
+    {% for new_status, label, style in ADMIN_ACTIONS[o.status] %}
+      <form method="post" action="{{ url_for('restaurant.order_status', order_id=o.order_id) }}" class="inline"
+            {% if style == 'danger' %}onsubmit="return confirm('{{ label }} order #{{ o.order_id }}?');"{% endif %}>
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="{{ new_status }}">
+        <button class="btn {{ style }}">{{ label }}</button>
+      </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</article>
+{% endfor %}
+
+{% if tab == 'active' %}<span hidden data-live-url="{{ url_for('restaurant.live') }}" data-pending="{{ live.pending }}" data-version="{{ live.version }}"></span>{% endif %}
+{% endblock %}
